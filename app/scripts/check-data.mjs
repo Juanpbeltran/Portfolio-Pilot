@@ -56,6 +56,11 @@ for (const g of groups) {
   }
   if (!hrp.validation?.[g.id]?.hrp || !hrp.validation?.[g.id]?.equal_weight) fail(`hrp_results.json has no validation results for group ${g.id} (${g.name})`);
 }
+for (const g of groups) {
+  if (!hrp.test?.[g.id]?.hrp || !hrp.test?.[g.id]?.equal_weight) fail(`hrp_results.json has no 2024-2025 test results for group ${g.id} (${g.name})`);
+}
+if (!hrp.test_reference) fail("hrp_results.json has no 60/40 test reference");
+if (!hrp.model || !(hrp.model.n_test > 0) || !(hrp.model.accuracy > 0)) fail("hrp_results.json has no model test results");
 if (hrp.val_range?.[1] > (history.end ?? "")) fail(`hrp_results.json validation ends ${hrp.val_range[1]} but the history ends ${history.end}`);
 
 // 2d. ...and is up to date with the repo's results/ folder (when it is present).

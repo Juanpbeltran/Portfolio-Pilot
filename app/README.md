@@ -13,14 +13,15 @@ npm run build    # type-check and production build
 ## Update the chart from the repository
 The Stage 2 portfolio results (the HRP backtest) are produced by `python -m portfolio_pilot.run_portfolio`, run from the repo root. It writes the `results/portfolio_*` files and regenerates `app/data/group_history.json`. The app reads only these small files:
 
-- `data/group_history.json`: the growth-of-$100 history for each group, up to `val_end` (the 2024–2025 test period is never used).
-- `results/portfolio_weights_train.csv`, `results/portfolio_val_metrics.csv`, `results/portfolio_run_info.json`: the HRP fund weights and the 2022–2023 validation results, copied as they were produced.
+- `data/group_history.json`: the growth-of-$100 history for each group, up to `val_end` (the line chart stops before the 2024–2025 test years).
+- `results/portfolio_weights_train.csv`, `results/portfolio_val_metrics.csv`, `results/portfolio_run_info.json`: the HRP fund weights and the 2022–2023 validation results.
+- `results/m6_portfolio_test_metrics.csv`, `results/m6_test_results.csv`, `results/m6_final_eval_info.json`: the single final test, written by `python -m portfolio_pilot.final_eval`: the 2024–2025 portfolio results and how well the model placed the test households.
 
 To copy the results into the app (from `app/`):
 ```
 npm run update-results
 ```
-This writes `data/hrp_results.json`, which the funds card (HRP weights) and the history card (2022–2023 table) read. The app only shows what is in that file, so Vercel needs no Python.
+This writes `data/hrp_results.json`, which the funds card (HRP weights), the history card (2022–2023 and 2024–2025 tables) and the group card ("How reliable is this?") read. The app only shows what is in that file, so Vercel needs no Python.
 
 To check the data is still in sync (mixes add to 100, funds exist in the prices file, history starts and ends
 on the right dates and stops at `val_end`):
@@ -31,20 +32,19 @@ It fails if `hrp_results.json` no longer matches the files in `results/`. The pr
 
 ## Where things live
 - `data/groups.json`: the five groups and their mixes (kept in sync with `config.yaml`).
-- `data/hrp_results.json`: HRP fund weights and 2022–2023 validation results (copied from `results/` by `npm run update-results`).
+- `data/hrp_results.json`: HRP fund weights, the 2022–2023 and 2024–2025 results and the model's test accuracy (copied from `results/` by `npm run update-results`).
 - `lib/hrp.ts`: reads `hrp_results.json` for the components.
-- `components/history-chart.tsx`: the history chart and the 2022–2023 table on the result screen.
+- `components/history-chart.tsx`: the history chart and the 2022–2023 and 2024–2025 tables on the result screen.
 - `lib/groups.ts`: the five groups, their mixes and the example households (from `PRD.md` / `DESIGN.md`).
 - `data/model_final.json`: the final random forest (200 trees, refitted on training + validation) with its
   decision threshold: the same fitted forest as the evaluated pipeline `artifacts final_pipeline.joblib`,
-  written by `python -m portfolio_pilot.final_eval` from the repo root. (`data/model_m5.json` is the M5
-  version, kept for the record.)
+  written by `python -m portfolio_pilot.final_eval` from the repo root.
 - `lib/forest.ts`: runs the forest in the browser (no Python needed): the model inputs, the trees and the decision rule.
 - `lib/model.ts`: turns the quiz answers into a group with `predictGroup`.
 - `app/profile-flow.tsx`: the form, result and compare screens.
 
 ## The trained model
-The group comes from the M5 random forest. The quiz answers become the model's seven inputs (age, risk comfort, income, net worth, savings, savings relative to income, and a flag for zero income), the 200 trees vote, and the decision rule steps down to the safer neighbouring group when the vote is close. The quiz has no debt question: net worth already has debt subtracted.
+The group comes from the final random forest. The quiz answers become the model's seven inputs (age, risk comfort, income, net worth, savings, savings relative to income, and a flag for zero income), the 200 trees vote, and the decision rule steps down to the safer neighbouring group when the vote is close. The quiz has no debt question: net worth already has debt subtracted.
 
 After the final evaluation, check the app still gives exactly the saved pipeline's answers:
     npm run check-model
