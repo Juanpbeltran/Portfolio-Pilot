@@ -53,7 +53,7 @@ export function forestProbabilities(forest: Forest, x: number[]): number[] {
   return proba.map((value) => value / forest.trees.length);
 }
 
-// The M5 decision rule: if the model is unsure, pick the next lower class.
+// The decision rule (tau chosen at M5): if the model is unsure, pick the next lower class.
 // Predict c-1 instead of c when p(c) - p(c-1) < tau (the same rule as conservative_rule in tune.py).
 export function decide(forest: Forest, proba: number[]): { raw: number; chosen: number } {
   let best = 0;

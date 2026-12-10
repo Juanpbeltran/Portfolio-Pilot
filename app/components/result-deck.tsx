@@ -258,7 +258,7 @@ export function ResultDeck({
             </p>
             {dev ? (
               <p className="stand-in">
-                Dev note: M5 random forest. Chance of each group: {prediction.proba.map((p, i) => `${i}: ${Math.round(p * 100)}%`).join(", ")}.
+                Dev note: final random forest. Chance of each group: {prediction.proba.map((p, i) => `${i}: ${Math.round(p * 100)}%`).join(", ")}.
                 {prediction.adjusted ? ` The decision rule moved the answer from group ${prediction.raw} to group ${prediction.group}.` : ""}
               </p>
             ) : null}

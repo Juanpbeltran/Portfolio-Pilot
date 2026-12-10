@@ -1,4 +1,5 @@
 import { HOUSEHOLDS, type Group } from "@/lib/groups";
+import { MODEL_CHECK } from "@/lib/hrp";
 
 function money(value: number): string {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
@@ -47,6 +48,29 @@ export function GroupCard({ group, headingRef }: { group: Group; headingRef?: Re
           </div>
         </dl>
       ) : null}
+
+      <ModelCheck />
+    </section>
+  );
+}
+
+const outOf100 = (share: number) => Math.round(share * 100);
+
+// How well the model placed households it had never seen (the single final test).
+function ModelCheck() {
+  const { n_test, accuracy, within_one, over_risk, severe_over_risk } = MODEL_CHECK;
+  return (
+    <section className="reliable" aria-labelledby="reliable-title">
+      <h2 id="reliable-title">How reliable is this?</h2>
+      <p>
+        We checked the model on {n_test} households it had never seen. Of every 100 of them, about {outOf100(accuracy)} were placed in the right group, and about{" "}
+        {outOf100(within_one)} in the right group or the next safer or riskier one.
+      </p>
+      <p>
+        About {outOf100(over_risk)} of every 100 were placed in a riskier group than theirs.{" "}
+        {severe_over_risk === 0 ? "None were placed two or more groups too risky." : `${(severe_over_risk * 100).toFixed(1)} of every 100 were placed two or more groups too risky.`}
+      </p>
+      <p className="history-note">So treat your group as a good guide, not a verdict. Your own situation can differ.</p>
     </section>
   );
 }

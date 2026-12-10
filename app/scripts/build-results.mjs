@@ -10,7 +10,7 @@ const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = resolve(process.argv[2] ?? process.env.PORTFOLIO_PILOT_REPO ?? resolve(appRoot, ".."));
 
 if (!resultsAvailable(repo)) {
-  console.error(`The portfolio results are missing in ${repo}/results. Add the three portfolio_* files there first.`);
+  console.error(`The portfolio results are missing in ${repo}/results. Add the portfolio_* and m6_* result files there first.`);
   process.exit(1);
 }
 const out = readResults(repo);

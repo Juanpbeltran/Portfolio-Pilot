@@ -345,8 +345,18 @@ button {
   background: var(--forest);
 }
 
-.recent {
+.recent,
+.reliable {
   margin-top: 1.25rem;
+}
+
+.reliable h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.1rem;
+}
+
+.reliable p {
+  margin: 0.4rem 0 0;
 }
 
 .recent h2 {

@@ -1,5 +1,5 @@
 {
- "source": "results/portfolio_weights_train.csv, results/portfolio_val_metrics.csv",
+ "source": "results/portfolio_weights_train.csv, results/portfolio_val_metrics.csv, results/m6_portfolio_test_metrics.csv, results/m6_test_results.csv, results/m6_final_eval_info.json",
  "train_range": [
   "2016-01-05",
   "2021-12-31"
@@ -7,6 +7,10 @@
  "val_range": [
   "2022-01-03",
   "2023-12-29"
+ ],
+ "test_range": [
+  "2024-01-02",
+  "2025-12-31"
  ],
  "weights": {
   "0": {
@@ -143,5 +147,96 @@
   "ann_vol": 0.1288,
   "max_drawdown": -0.2057,
   "end_value_100": 98.93
+ },
+ "test": {
+  "0": {
+   "hrp": {
+    "ann_return": 0.094,
+    "ann_vol": 0.0592,
+    "max_drawdown": -0.0462,
+    "end_value_100": 119.6
+   },
+   "equal_weight": {
+    "ann_return": 0.0777,
+    "ann_vol": 0.0696,
+    "max_drawdown": -0.0594,
+    "end_value_100": 116.07
+   }
+  },
+  "1": {
+   "hrp": {
+    "ann_return": 0.1016,
+    "ann_vol": 0.0633,
+    "max_drawdown": -0.0519,
+    "end_value_100": 121.27
+   },
+   "equal_weight": {
+    "ann_return": 0.0862,
+    "ann_vol": 0.072,
+    "max_drawdown": -0.0625,
+    "end_value_100": 117.91
+   }
+  },
+  "2": {
+   "hrp": {
+    "ann_return": 0.1169,
+    "ann_vol": 0.073,
+    "max_drawdown": -0.0649,
+    "end_value_100": 124.65
+   },
+   "equal_weight": {
+    "ann_return": 0.1034,
+    "ann_vol": 0.0787,
+    "max_drawdown": -0.0726,
+    "end_value_100": 121.66
+   }
+  },
+  "3": {
+   "hrp": {
+    "ann_return": 0.1401,
+    "ann_vol": 0.0897,
+    "max_drawdown": -0.0842,
+    "end_value_100": 129.84
+   },
+   "equal_weight": {
+    "ann_return": 0.1295,
+    "ann_vol": 0.0924,
+    "max_drawdown": -0.0878,
+    "end_value_100": 127.45
+   }
+  },
+  "4": {
+   "hrp": {
+    "ann_return": 0.1556,
+    "ann_vol": 0.1018,
+    "max_drawdown": -0.0989,
+    "end_value_100": 133.4
+   },
+   "equal_weight": {
+    "ann_return": 0.147,
+    "ann_vol": 0.1032,
+    "max_drawdown": -0.1018,
+    "end_value_100": 131.43
+   }
+  }
+ },
+ "test_reference": {
+  "label": "Reference: 60/40 (SPY/AGG)",
+  "ann_return": 0.1441,
+  "ann_vol": 0.1016,
+  "max_drawdown": -0.1124,
+  "end_value_100": 130.75
+ },
+ "model": {
+  "n_test": 654,
+  "accuracy": 0.7507,
+  "within_one": 0.9623,
+  "macro_f1": 0.8015,
+  "macro_f1_ci": [
+   0.7637,
+   0.8366
+  ],
+  "over_risk": 0.0415,
+  "severe_over_risk": 0
  }
 }

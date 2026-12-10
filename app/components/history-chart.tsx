@@ -1,6 +1,6 @@
 import history from "@/data/group_history.json";
 import type { GroupId } from "@/lib/groups";
-import { validationFor, VAL_YEARS } from "@/lib/hrp";
+import { testFor, TEST_YEARS, validationFor, VAL_YEARS, type Period } from "@/lib/hrp";
 
 type Point = { date: string; value: number };
 type Series = { points: Point[]; end_value: number; worst_drop: number };
@@ -105,7 +105,7 @@ export function HistoryChart({ groupId, headingRef }: { groupId: GroupId; headin
       <p className="history-stats">
         {summary} <span className="history-note">A look back, not a promise.</span>
       </p>
-      <Recent groupId={groupId} />
+      <Periods groupId={groupId} />
     </section>
   );
 }
@@ -113,23 +113,46 @@ export function HistoryChart({ groupId, headingRef }: { groupId: GroupId; headin
 const pct = (value: number) => `${value < 0 ? "-" : ""}${Math.abs(value * 100).toFixed(1)}%`;
 const dollars = (value: number) => `$${value.toFixed(0)}`;
 
-// The two years the mix was tested on, next to simpler ways of splitting the same money.
-function Recent({ groupId }: { groupId: GroupId }) {
-  const result = validationFor(groupId);
-  if (!result) return null;
+// Two years of results next to simpler ways of splitting the same money.
+function Recent({
+  period,
+  heading,
+  intro,
+  note,
+  labelId,
+}: {
+  period: Period | null;
+  heading: string;
+  intro?: string;
+  note: string;
+  labelId: string;
+}) {
+  if (!period) return null;
+  const { hrp, equalWeight, reference } = period;
   const rows = [
-    { label: "This mix", outcome: result.hrp, mine: true },
-    { label: "Same funds, equal split", outcome: result.equalWeight, mine: false },
-    ...(result.reference ? [{ label: "Simple 60/40 (stocks and bonds)", outcome: result.reference, mine: false }] : []),
+    { label: "This mix", outcome: hrp, mine: true },
+    { label: "Same funds, equal split", outcome: equalWeight, mine: false },
+    ...(reference ? [{ label: "Simple 60/40 (stocks and bonds)", outcome: reference, mine: false }] : []),
   ];
+  const allLost = rows.every((row) => row.outcome.end_value_100 < 100);
+  const allGained = rows.every((row) => row.outcome.end_value_100 > 100);
+  const lead = allLost
+    ? "Stocks and bonds fell together in these two years, so every option lost money. "
+    : allGained
+      ? "Every option grew in these two years. "
+      : "";
+  const versusSplit = hrp.end_value_100 > equalWeight.end_value_100 ? "This mix did better than an equal split of the same funds." : "This mix did not beat an equal split of the same funds.";
+  const versusSixtyForty = reference
+    ? ` Next to a simple 60/40 mix it ended ${hrp.end_value_100 >= reference.end_value_100 ? "higher" : "lower"}, and its biggest drop was ${Math.abs(hrp.max_drawdown) < Math.abs(reference.max_drawdown) ? "smaller" : "larger"}.`
+    : "";
   return (
-    <section className="recent" aria-label={`How this mix did in ${VAL_YEARS}`}>
-      <h2>How it did in 2022 and 2023</h2>
+    <section className="recent" aria-labelledby={labelId}>
+      <h2 id={labelId}>{heading}</h2>
+      {intro ? <p className="history-note">{intro}</p> : null}
       <p>
-        {rows.every((row) => row.outcome.end_value_100 < 100) ? "Stocks and bonds fell together in these two years, so every option lost money. " : "Stocks and bonds both had a hard stretch in these two years. "}
-        {result.hrp.end_value_100 > result.equalWeight.end_value_100
-          ? "This mix did better than an equal split of the same funds."
-          : "This mix did not beat an equal split of the same funds."}
+        {lead}
+        {versusSplit}
+        {versusSixtyForty}
       </p>
       <table>
         <thead>
@@ -149,7 +172,31 @@ function Recent({ groupId }: { groupId: GroupId }) {
           ))}
         </tbody>
       </table>
-      <p className="history-note">Only two years, so a small sample. A look back, not a promise.</p>
+      <p className="history-note">{note}</p>
     </section>
+  );
+}
+
+const yearsText = (years: string) => years.replace(" to ", " and ");
+
+function Periods({ groupId }: { groupId: GroupId }) {
+  const validation = validationFor(groupId);
+  const test = testFor(groupId);
+  return (
+    <>
+      <Recent
+        period={validation}
+        labelId="recent-validation"
+        heading={`How it did in ${yearsText(VAL_YEARS)}`}
+        note="Only two years, so a small sample. A look back, not a promise."
+      />
+      <Recent
+        period={test}
+        labelId="recent-test"
+        heading={`The final test: ${yearsText(TEST_YEARS)}`}
+        intro={`These two years were kept locked away until everything else was fixed, then used once to check the mixes. The line chart above stops in ${history.end.slice(0, 4)}, so ${yearsText(TEST_YEARS)} appear only here.`}
+        note="Also only two years, and one test. A look back, not a promise."
+      />
+    </>
   );
 }
